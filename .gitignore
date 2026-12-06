@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+
+# SQLite & Runtime Uploads
+coaching.db
+coaching.db-shm
+coaching.db-wal
+uploads/
+
+# Node / React build
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+.DS_Store
+Thumbs.db
