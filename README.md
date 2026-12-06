@@ -33,6 +33,19 @@ npm run dev
 ```
 Then open [http://localhost:5173](http://localhost:5173).
 
+## Cloud Deployment (Vercel Frontend + Render Python Backend)
+
+1. **Deploy Python Backend on Render** (using [`render.yaml`](render.yaml)):
+   - Go to [Render](https://render.com) → **New +** → **Blueprint** → select your GitHub repository.
+   - Render starts `python server.py` with `/api/health` checks and CORS enabled for `*.vercel.app`.
+   - Copy your Render URL (e.g., `https://jrs-coaching-backend.onrender.com`).
+
+2. **Deploy React Frontend on Vercel**:
+   - Root Directory: `frontend`
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+   - Environment Variable: `VITE_API_BASE` = `https://jrs-coaching-backend.onrender.com`
+
 ## Demo Credentials
 | Role | Login Route | Email | Password |
 | :--- | :--- | :--- | :--- |

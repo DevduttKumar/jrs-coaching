@@ -9,8 +9,9 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "coaching.db")
-UPLOAD_DIR = os.path.join(BASE_DIR, "uploads", "recordings")
+DATA_DIR = os.environ.get("DATA_DIR", BASE_DIR)
+DB_PATH = os.path.join(DATA_DIR, "coaching.db")
+UPLOAD_DIR = os.path.join(DATA_DIR, "uploads", "recordings")
 
 VALID_ROLES = ("admin", "teacher", "student")
 

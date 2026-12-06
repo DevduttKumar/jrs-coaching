@@ -1,4 +1,46 @@
-/** Shared API client, formatting, sound chime, and SSE live alerts listener. */
+/** Shared API client, auth token fallback, sound chime, and SSE live alerts listener. */
+
+const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
+const TOKEN_KEY = "jrs_session_token";
+
+export function getStoredToken() {
+  try {
+    return window.sessionStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setStoredToken(token) {
+  try {
+    if (token) {
+      window.sessionStorage.setItem(TOKEN_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(TOKEN_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function resolveApiUrl(path) {
+  if (!path) return path;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `${API_BASE}${path}`;
+}
+
+export function resolveMediaUrl(path) {
+  const full = resolveApiUrl(path);
+  if (!API_BASE || !full || full.startsWith("http://") || full.startsWith("https://")) {
+    const token = getStoredToken();
+    if (API_BASE && token && path?.startsWith("/media/")) {
+      const sep = full.includes("?") ? "&" : "?";
+      return `${full}${sep}token=${encodeURIComponent(token)}`;
+    }
+    return full;
+  }
+  return full;
+}
 
 export function formatDateTime(iso) {
   if (!iso) return "—";
@@ -13,15 +55,24 @@ export function formatDateTime(iso) {
 }
 
 export async function apiFetch(url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  const token = getStoredToken();
+  if (token && !headers.Authorization) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   const opts = {
-    credentials: "same-origin",
+    credentials: "include",
     ...options,
+    headers,
   };
+
   if (opts.body && !(opts.body instanceof Blob) && typeof opts.body === "object") {
-    opts.headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+    opts.headers = { "Content-Type": "application/json", ...opts.headers };
     opts.body = JSON.stringify(opts.body);
   }
-  const res = await fetch(url, opts);
+
+  const res = await fetch(resolveApiUrl(url), opts);
   const text = await res.text();
   let data = {};
   if (text) {
@@ -61,7 +112,11 @@ export function playAlertChime(severity = "info") {
 }
 
 export function connectLiveAlerts({ onAlert, onLiveClassUpdate, onStatusChange }) {
-  const es = new EventSource("/api/events");
+  const token = getStoredToken();
+  const baseUrl = resolveApiUrl("/api/events");
+  const sseUrl = token ? `${baseUrl}?token=${encodeURIComponent(token)}` : baseUrl;
+
+  const es = new EventSource(sseUrl, { withCredentials: true });
   es.addEventListener("connected", () => onStatusChange?.(true));
   es.addEventListener("alert", (ev) => {
     try {

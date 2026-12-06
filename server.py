@@ -20,6 +20,7 @@ UPLOAD_DIR = db.UPLOAD_DIR
 ALLOWED_VIDEO_EXTS = {".mp4", ".webm", ".mov", ".mkv", ".ogg"}
 MAX_UPLOAD_BYTES = 500 * 1024 * 1024  # 500 MB
 SESSION_COOKIE = "coaching_session"
+CORS_ORIGIN = os.environ.get("CORS_ORIGIN", "").strip()
 
 
 class SSEBroker:
@@ -142,6 +143,37 @@ class CoachingHandler(BaseHTTPRequestHandler):
 
     # -------------------- Helpers --------------------
 
+    def _cors_headers(self) -> list[tuple[str, str]]:
+        origin = self.headers.get("Origin", "").strip()
+        if not origin:
+            return []
+        allowed = [o.strip() for o in CORS_ORIGIN.split(",") if o.strip()]
+        is_allowed = (
+            "*" in allowed
+            or origin in allowed
+            or (
+                os.environ.get("ALLOW_VERCEL_CORS", "1") == "1"
+                and origin.startswith("https://")
+                and origin.endswith(".vercel.app")
+            )
+            or origin.startswith(("http://localhost:", "http://127.0.0.1:"))
+        )
+        if not is_allowed:
+            return []
+        return [
+            ("Access-Control-Allow-Origin", origin),
+            ("Access-Control-Allow-Credentials", "true"),
+            ("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS"),
+            ("Access-Control-Allow-Headers", "Content-Type, Authorization"),
+            ("Vary", "Origin"),
+        ]
+
+    def _session_cookie_header(self, token: str, max_age: int) -> str:
+        is_https = self.headers.get("X-Forwarded-Proto", "").lower() == "https"
+        if is_https:
+            return f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age={max_age}"
+        return f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}"
+
     def _send_json(
         self,
         data: dict | list,
@@ -153,6 +185,8 @@ class CoachingHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for k, v in self._cors_headers():
+            self.send_header(k, v)
         if extra_headers:
             for k, v in extra_headers:
                 self.send_header(k, v)
@@ -180,15 +214,22 @@ class CoachingHandler(BaseHTTPRequestHandler):
 
     def _get_session_token(self) -> str | None:
         cookie_header = self.headers.get("Cookie")
-        if not cookie_header:
-            return None
-        jar = cookies.SimpleCookie()
-        try:
-            jar.load(cookie_header)
-        except Exception:
-            return None
-        morsel = jar.get(SESSION_COOKIE)
-        return morsel.value if morsel else None
+        if cookie_header:
+            jar = cookies.SimpleCookie()
+            try:
+                jar.load(cookie_header)
+                morsel = jar.get(SESSION_COOKIE)
+                if morsel and morsel.value:
+                    return morsel.value
+            except Exception:
+                pass
+        auth_header = self.headers.get("Authorization", "")
+        if auth_header.startswith("Bearer "):
+            return auth_header[7:].strip() or None
+        parsed = urllib.parse.urlparse(self.path)
+        qs = urllib.parse.parse_qs(parsed.query)
+        token_q = qs.get("token", [""])[0].strip()
+        return token_q or None
 
     def _current_user(self) -> dict | None:
         return db.get_user_by_session(self._get_session_token())
@@ -206,6 +247,13 @@ class CoachingHandler(BaseHTTPRequestHandler):
         return user
 
     # -------------------- Routing --------------------
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(204)
+        self.send_header("Content-Length", "0")
+        for k, v in self._cors_headers():
+            self.send_header(k, v)
+        self.end_headers()
 
     def do_GET(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
@@ -388,6 +436,8 @@ class CoachingHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
         self.send_header("Cache-Control", "no-cache")
         self.send_header("Connection", "keep-alive")
+        for k, v in self._cors_headers():
+            self.send_header(k, v)
         self.end_headers()
 
         try:
@@ -414,7 +464,9 @@ class CoachingHandler(BaseHTTPRequestHandler):
     # -------------------- API GET Routes --------------------
 
     def _route_api_get(self, path: str, query: str) -> None:
-        if path == "/api/public/summary":
+        if path == "/api/health":
+            self._send_json({"status": "ok", "service": "jrs-coaching"})
+        elif path == "/api/public/summary":
             self._api_public_summary()
         elif path == "/api/auth/me":
             user = self._current_user()
@@ -548,9 +600,9 @@ class CoachingHandler(BaseHTTPRequestHandler):
             "phone": row["phone"],
             "bio": row["bio"],
         }
-        cookie_val = f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800"
+        cookie_val = self._session_cookie_header(token, 604800)
         self._send_json(
-            {"user": user_payload},
+            {"user": user_payload, "token": token},
             status=200,
             extra_headers=[("Set-Cookie", cookie_val)],
         )
@@ -614,16 +666,16 @@ class CoachingHandler(BaseHTTPRequestHandler):
             "phone": phone,
             "bio": "New Coaching Student",
         }
-        cookie_val = f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800"
+        cookie_val = self._session_cookie_header(token, 604800)
         self._send_json(
-            {"user": user_payload},
+            {"user": user_payload, "token": token},
             status=201,
             extra_headers=[("Set-Cookie", cookie_val)],
         )
 
     def _api_logout(self) -> None:
         db.delete_session(self._get_session_token())
-        cookie_val = f"{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
+        cookie_val = self._session_cookie_header("", 0)
         self._send_json(
             {"ok": True},
             status=200,
@@ -1516,5 +1568,6 @@ def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
-    host = os.environ.get("HOST", "127.0.0.1")
+    default_host = "0.0.0.0" if (os.environ.get("RENDER") or os.environ.get("PORT")) else "127.0.0.1"
+    host = os.environ.get("HOST", default_host)
     run_server(host=host, port=port)

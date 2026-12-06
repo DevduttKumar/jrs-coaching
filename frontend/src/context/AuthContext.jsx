@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { apiFetch } from "../lib/api";
+import { apiFetch, setStoredToken } from "../lib/api";
 
 const AuthContext = createContext(null);
 
@@ -29,6 +29,7 @@ export function AuthProvider({ children }) {
       method: "POST",
       body: { email, password, expected_role: expectedRole },
     });
+    if (data.token) setStoredToken(data.token);
     setUser(data.user);
     return data.user;
   }, []);
@@ -38,6 +39,7 @@ export function AuthProvider({ children }) {
       method: "POST",
       body: { name, email, phone, password },
     });
+    if (data.token) setStoredToken(data.token);
     setUser(data.user);
     return data.user;
   }, []);
@@ -48,6 +50,7 @@ export function AuthProvider({ children }) {
     } catch {
       // ignore
     }
+    setStoredToken("");
     setUser(null);
   }, []);
 

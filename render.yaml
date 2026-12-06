@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: jrs-coaching-backend
+    runtime: python
+    plan: free
+    buildCommand: "cd frontend && npm install && npm run build"
+    startCommand: "python server.py"
+    healthCheckPath: /api/health
+    envVars:
+      - key: ALLOW_VERCEL_CORS
+        value: "1"

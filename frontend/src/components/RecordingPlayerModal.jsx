@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiFetch } from "../lib/api";
+import { apiFetch, resolveMediaUrl } from "../lib/api";
 
 function getYoutubeId(url) {
   const m = String(url || "").match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
@@ -75,7 +75,12 @@ export default function RecordingPlayerModal({ recording, onClose }) {
 
         {recording.source_type === "upload" && recording.stream_url ? (
           <div>
-            <video className="video-player" controls autoPlay src={recording.stream_url} />
+            <video
+              className="video-player"
+              controls
+              autoPlay
+              src={resolveMediaUrl(recording.stream_url)}
+            />
             <p className="muted mt-12">{recording.description}</p>
           </div>
         ) : recording.source_type === "link" && recording.stream_url ? (
