@@ -2,7 +2,7 @@ export default function LiveClassroomModal({ liveClass, user, onClose }) {
   if (!liveClass) return null;
 
   const isExternal = liveClass.room_mode === "external" && liveClass.external_url;
-  const room = encodeURIComponent(liveClass.room_name || `ApexCoaching-${liveClass.id}`);
+  const room = encodeURIComponent(liveClass.room_name || `JRSCoaching-${liveClass.id}`);
   const displayName = encodeURIComponent(user?.name || "Participant");
   const jitsiUrl = `https://meet.jit.si/${room}#userInfo.displayName="${displayName}"&config.prejoinPageEnabled=false`;
 

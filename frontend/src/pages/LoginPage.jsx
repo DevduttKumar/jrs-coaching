@@ -11,7 +11,7 @@ const ROLE_META = {
     btnClass: "btn-primary",
     btnText: "Sign In to Student Dashboard",
     demoLabel: "Demo Student Account",
-    demoEmail: "rohan.student@apexcoaching.edu",
+    demoEmail: "rohan.student@jrscoaching.edu",
     demoPass: "Student@123",
     allowSignup: true,
     note: "",
@@ -24,7 +24,7 @@ const ROLE_META = {
     btnClass: "btn-success",
     btnText: "Sign In to Teacher Dashboard",
     demoLabel: "Demo Teacher Account",
-    demoEmail: "arjun.teacher@apexcoaching.edu",
+    demoEmail: "arjun.teacher@jrscoaching.edu",
     demoPass: "Teacher@123",
     allowSignup: false,
     note: "Note: Teacher accounts are provisioned by the Institute Admin. Student or Admin credentials will not work on this portal.",
@@ -37,7 +37,7 @@ const ROLE_META = {
     btnClass: "btn-warning",
     btnText: "Sign In to Admin Console",
     demoLabel: "Demo Admin Account",
-    demoEmail: "admin@apexcoaching.edu",
+    demoEmail: "admin@jrscoaching.edu",
     demoPass: "Admin@123",
     allowSignup: false,
     note: "Restricted portal: only Administrator accounts are authorized here.",
@@ -114,8 +114,8 @@ export default function LoginPage({ role }) {
       <header className="navbar">
         <div className="container navbar-inner">
           <Link to="/" className="brand">
-            <span className="brand-mark">AH</span>
-            <span>Apex Horizon Coaching</span>
+            <span className="brand-mark">JRS</span>
+            <span>JRS Coaching</span>
           </Link>
           <nav className="nav-actions">
             <Link to="/" className="btn btn-secondary btn-sm">

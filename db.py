@@ -1,4 +1,4 @@
-"""Database schema, authentication helpers, and seed data for Apex Coaching."""
+"""Database schema, authentication helpers, and seed data for JRS Coaching."""
 
 import hashlib
 import hmac
@@ -190,7 +190,7 @@ def _seed_data(conn: sqlite3.Connection) -> None:
     users_seed = [
         (
             "Dr. Meera Kulkarni",
-            "admin@apexcoaching.edu",
+            "admin@jrscoaching.edu",
             hash_password("Admin@123"),
             "admin",
             "+91 98200 11223",
@@ -198,7 +198,7 @@ def _seed_data(conn: sqlite3.Connection) -> None:
         ),
         (
             "Prof. Arjun Nair",
-            "arjun.teacher@apexcoaching.edu",
+            "arjun.teacher@jrscoaching.edu",
             hash_password("Teacher@123"),
             "teacher",
             "+91 98200 22334",
@@ -206,7 +206,7 @@ def _seed_data(conn: sqlite3.Connection) -> None:
         ),
         (
             "Prof. Priya Sharma",
-            "priya.teacher@apexcoaching.edu",
+            "priya.teacher@jrscoaching.edu",
             hash_password("Teacher@123"),
             "teacher",
             "+91 98200 33445",
@@ -214,7 +214,7 @@ def _seed_data(conn: sqlite3.Connection) -> None:
         ),
         (
             "Rohan Verma",
-            "rohan.student@apexcoaching.edu",
+            "rohan.student@jrscoaching.edu",
             hash_password("Student@123"),
             "student",
             "+91 98200 44556",
@@ -222,7 +222,7 @@ def _seed_data(conn: sqlite3.Connection) -> None:
         ),
         (
             "Ananya Iyer",
-            "ananya.student@apexcoaching.edu",
+            "ananya.student@jrscoaching.edu",
             hash_password("Student@123"),
             "student",
             "+91 98200 55667",
@@ -239,11 +239,11 @@ def _seed_data(conn: sqlite3.Connection) -> None:
             (name, email, pw_hash, role, phone, bio, now_iso),
         )
 
-    admin_id = conn.execute("SELECT id FROM users WHERE email='admin@apexcoaching.edu'").fetchone()["id"]
-    arjun_id = conn.execute("SELECT id FROM users WHERE email='arjun.teacher@apexcoaching.edu'").fetchone()["id"]
-    priya_id = conn.execute("SELECT id FROM users WHERE email='priya.teacher@apexcoaching.edu'").fetchone()["id"]
-    rohan_id = conn.execute("SELECT id FROM users WHERE email='rohan.student@apexcoaching.edu'").fetchone()["id"]
-    ananya_id = conn.execute("SELECT id FROM users WHERE email='ananya.student@apexcoaching.edu'").fetchone()["id"]
+    admin_id = conn.execute("SELECT id FROM users WHERE email='admin@jrscoaching.edu'").fetchone()["id"]
+    arjun_id = conn.execute("SELECT id FROM users WHERE email='arjun.teacher@jrscoaching.edu'").fetchone()["id"]
+    priya_id = conn.execute("SELECT id FROM users WHERE email='priya.teacher@jrscoaching.edu'").fetchone()["id"]
+    rohan_id = conn.execute("SELECT id FROM users WHERE email='rohan.student@jrscoaching.edu'").fetchone()["id"]
+    ananya_id = conn.execute("SELECT id FROM users WHERE email='ananya.student@jrscoaching.edu'").fetchone()["id"]
 
     courses_seed = [
         (
@@ -302,7 +302,7 @@ def _seed_data(conn: sqlite3.Connection) -> None:
             "Differential Equations & Exam Shortcuts",
             "Interactive live doubt-clearing and rapid problem solving session.",
             "jitsi",
-            "ApexCoaching-MATH201-LiveSession1",
+            "JRSCoaching-MATH201-LiveSession1",
             "",
             now.strftime("%Y-%m-%dT%H:%M"),
             75,
@@ -316,7 +316,7 @@ def _seed_data(conn: sqlite3.Connection) -> None:
             "Electromagnetic Induction — Live Lab & Q&A",
             "Visual derivations and Lenz's Law practice problems.",
             "jitsi",
-            "ApexCoaching-PHYS105-LiveSession2",
+            "JRSCoaching-PHYS105-LiveSession2",
             "",
             in_20_min,
             60,
@@ -330,7 +330,7 @@ def _seed_data(conn: sqlite3.Connection) -> None:
             "Data Interpretation Speed Drills",
             "Weekly weekend mastery workshop via Zoom / Jitsi.",
             "jitsi",
-            "ApexCoaching-COMM110-LiveSession3",
+            "JRSCoaching-COMM110-LiveSession3",
             "",
             tomorrow,
             60,

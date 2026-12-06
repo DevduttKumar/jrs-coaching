@@ -261,7 +261,7 @@ export default function AdminDashboard() {
                       required
                       value={uEmail}
                       onChange={(e) => setUEmail(e.target.value)}
-                      placeholder="vikram.teacher@apexcoaching.edu"
+                      placeholder="vikram.teacher@jrscoaching.edu"
                     />
                   </div>
                   <div className="form-group">

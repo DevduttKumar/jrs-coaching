@@ -104,8 +104,8 @@ export default function PortalShell({
       <header className="navbar">
         <div className="container navbar-inner" style={{ maxWidth: "100%", padding: "0 24px" }}>
           <Link to="/" className="brand">
-            <span className="brand-mark">AH</span>
-            <span>Apex Horizon</span>
+            <span className="brand-mark">JRS</span>
+            <span>JRS Coaching</span>
             <span className={`badge ${roleBadgeClass}`}>{roleLabel}</span>
           </Link>
 

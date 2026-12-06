@@ -1,4 +1,4 @@
-# Apex Horizon Coaching Platform (React + Python)
+# JRS Coaching Platform (React + Python)
 
 A full-stack coaching institute web application with a **React (Vite + React Router)** frontend and a **Python 3.14 + SQLite** backend.
 
@@ -36,6 +36,6 @@ Then open [http://localhost:5173](http://localhost:5173).
 ## Demo Credentials
 | Role | Login Route | Email | Password |
 | :--- | :--- | :--- | :--- |
-| **Student** | `/login/student` | `rohan.student@apexcoaching.edu` | `Student@123` |
-| **Teacher** | `/login/teacher` | `arjun.teacher@apexcoaching.edu` | `Teacher@123` |
-| **Admin** | `/login/admin` | `admin@apexcoaching.edu` | `Admin@123` |
+| **Student** | `/login/student` | `rohan.student@jrscoaching.edu` | `Student@123` |
+| **Teacher** | `/login/teacher` | `arjun.teacher@jrscoaching.edu` | `Teacher@123` |
+| **Admin** | `/login/admin` | `admin@jrscoaching.edu` | `Admin@123` |

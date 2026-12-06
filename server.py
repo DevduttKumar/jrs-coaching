@@ -1,4 +1,4 @@
-"""HTTP server, REST APIs, SSE live-alert broker, and video streaming for Apex Coaching."""
+"""HTTP server, REST APIs, SSE live-alert broker, and video streaming for JRS Coaching."""
 
 import json
 import mimetypes
@@ -830,7 +830,7 @@ class CoachingHandler(BaseHTTPRequestHandler):
 
             slug_code = re.sub(r"[^A-Za-z0-9]", "", course["code"])
             room_name = (
-                f"ApexCoaching-{slug_code}-{secrets.token_hex(4)}"
+                f"JRSCoaching-{slug_code}-{secrets.token_hex(4)}"
                 if room_mode == "jitsi"
                 else ""
             )
@@ -1506,7 +1506,7 @@ class CoachingHTTPServer(ThreadingHTTPServer):
 def run_server(host: str = "127.0.0.1", port: int = 8000) -> None:
     db.init_db()
     server = CoachingHTTPServer((host, port), CoachingHandler)
-    print(f"Apex Horizon Coaching Server running at http://{host}:{port}")
+    print(f"JRS Coaching Server running at http://{host}:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
