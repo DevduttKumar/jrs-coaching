@@ -2,9 +2,24 @@
 
 A full-stack coaching institute web application with a **React (Vite + React Router)** frontend and a **Python 3.14 + SQLite** backend.
 
-## Architecture
-- **`frontend/`**: React 18 SPA (`src/pages/`, `src/components/`, `src/context/AuthContext.jsx`) built with Vite.
-- **`server.py` & `db.py`**: Python HTTP server, REST APIs, Server-Sent Events (SSE) live-alert broker, PBKDF2 auth, SQLite storage, and HTTP Range video streaming.
+## Architecture & Folder Structure
+- **`frontend/`**: React 18 SPA (`src/pages/`, `src/components/`, `src/context/AuthContext.jsx`, `src/lib/api.js`) built with Vite.
+- **`backend/`**: Python HTTP server (`backend/server.py`), REST APIs, Server-Sent Events (SSE) live-alert broker, PBKDF2 auth, SQLite storage (`backend/db.py`), and HTTP Range video streaming.
+
+```text
+jrs-coaching/
+├── backend/
+│   ├── db.py
+│   └── server.py
+├── frontend/
+│   ├── src/
+│   ├── index.html
+│   ├── package.json
+│   ├── vercel.json
+│   └── vite.config.js
+├── README.md
+└── render.yaml
+```
 
 ## Key Features
 - **Separate Role Login Portals**:
@@ -17,14 +32,14 @@ A full-stack coaching institute web application with a **React (Vite + React Rou
 
 ### Option 1: Single Command (Python serves the built React app)
 ```powershell
-python server.py
+python backend/server.py
 ```
 Then open [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 ### Option 2: React Dev Server (HMR) + Python Backend
 Terminal 1 (Python API backend):
 ```powershell
-python server.py
+python backend/server.py
 ```
 Terminal 2 (React Vite dev server proxying `/api` and `/media` to Python):
 ```powershell
@@ -37,7 +52,7 @@ Then open [http://localhost:5173](http://localhost:5173).
 
 1. **Deploy Python Backend on Render** (using [`render.yaml`](render.yaml)):
    - Go to [Render](https://render.com) → **New +** → **Blueprint** → select your GitHub repository.
-   - Render starts `python server.py` with `/api/health` checks and CORS enabled for `*.vercel.app`.
+   - Render starts `python backend/server.py` with `/api/health` checks and CORS enabled for `*.vercel.app`.
    - Copy your Render URL (e.g., `https://jrs-coaching-backend.onrender.com`).
 
 2. **Deploy React Frontend on Vercel**:

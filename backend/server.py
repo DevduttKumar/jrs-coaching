@@ -11,10 +11,14 @@ import urllib.parse
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import db
+if __package__:
+    from . import db
+else:
+    import db
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-FRONTEND_DIST = os.path.join(BASE_DIR, "frontend", "dist")
+ROOT_DIR = os.path.dirname(BASE_DIR)
+FRONTEND_DIST = os.path.join(ROOT_DIR, "frontend", "dist")
 UPLOAD_DIR = db.UPLOAD_DIR
 
 ALLOWED_VIDEO_EXTS = {".mp4", ".webm", ".mov", ".mkv", ".ogg"}

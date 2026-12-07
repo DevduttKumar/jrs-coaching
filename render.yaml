@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: "cd frontend && npm install && npm run build"
-    startCommand: "python server.py"
+    startCommand: "python backend/server.py"
     healthCheckPath: /api/health
     envVars:
       - key: ALLOW_VERCEL_CORS
